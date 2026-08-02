@@ -1,0 +1,2 @@
+C:\msys64\ucrt64\bin\ar.exe qc libquantum_core.a CMakeFiles/quantum_core.dir/src/circuit.cpp.obj CMakeFiles/quantum_core.dir/src/simulator.cpp.obj CMakeFiles/quantum_core.dir/src/drawer.cpp.obj CMakeFiles/quantum_core.dir/src/qasm.cpp.obj CMakeFiles/quantum_core.dir/src/algorithms.cpp.obj CMakeFiles/quantum_core.dir/src/qip.cpp.obj
+C:\msys64\ucrt64\bin\ranlib.exe libquantum_core.a

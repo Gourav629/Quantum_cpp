@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Image Studio - QIP Engine & Converter</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .qip-workspace {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .qip-controls-panel {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .qip-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+        }
+
+        .image-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-card h4 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .canvas-wrapper {
+            background: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 220px;
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            max-width: 100%;
+            max-height: 200px;
+        }
+
+        .card-meta {
+            margin-top: 12px;
+            font-family: var(--font-code);
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+            width: 100%;
+        }
+
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .file-upload-btn {
+            display: block;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: #000;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .qip-workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .qip-preview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header Navbar -->
+        <header class="app-header">
+            <div class="logo">
+                <div class="atom-icon">⚛</div>
+                <h1>QUANTUM<span>IMAGE STUDIO</span></h1>
+                <span class="version-badge">QIP v1.0</span>
+            </div>
+            <div class="header-actions">
+                <a href="index.html" class="btn btn-secondary" style="text-decoration: none;">⚛ Circuit Studio</a>
+            </div>
+        </header>
+
+        <!-- Main QIP Studio Layout -->
+        <main class="qip-workspace">
+            <!-- Left Controls Panel -->
+            <aside class="qip-controls-panel">
+                <h3>1. Upload Classical Image</h3>
+                <p class="subtitle" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Select an
+                    image file from your disk</p>
+
+                <label for="fileInput" class="file-upload-btn">📁 Choose Image File</label>
+                <input type="file" id="fileInput" accept="image/*">
+
+                <div class="resolution-selector-section" style="margin-bottom: 16px;">
+                    <label style="font-size: 12px; color: var(--text-secondary);">Quantum Grid Resolution:</label>
+                    <select id="gridResolutionSelect"
+                        style="width: 100%; padding: 6px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; margin-top: 4px;">
+                        <option value="4">4 x 4 (16 Pixels, 5 Qubits)</option>
+                        <option value="8" selected>8 x 8 (64 Pixels, 7 Qubits)</option>
+                        <option value="16">16 x 16 (256 Pixels, 9 Qubits)</option>
+                        <option value="32">32 x 32 (1024 Pixels, 11 Qubits)</option>
+                        <option value="64">64 x 64 (4096 Pixels, 13 Qubits)</option>
+                    </select>
+                </div>
+
+                <div class="preset-sample-section">
+                    <label style="font-size: 12px; color: var(--text-secondary);">Or Select Sample Pattern:</label>
+                    <select id="sampleImageSelect"
+                        style="width: 100%; padding: 6px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; margin-top: 6px; margin-bottom: 20px;">
+                        <option value="checkerboard">Checkerboard Pattern</option>
+                        <option value="gradient">Diagonal Gradient</option>
+                        <option value="cross">Center Cross</option>
+                    </select>
+                </div>
+
+                <h3>2. Quantum Image Algorithms</h3>
+                <p class="subtitle" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Apply
+                    quantum transforms</p>
+
+                <div class="algorithm-grid">
+                    <button id="btnFRQIEncode" class="btn btn-secondary">1️⃣ Encode FRQI Quantum State</button>
+                    <button id="btnEdgeDetect" class="btn btn-secondary">2️⃣ Quantum Edge Detection</button>
+                    <button id="btnColorInvert" class="btn btn-secondary">3️⃣ Quantum Color Inversion</button>
+                    <button id="btnThreshold" class="btn btn-secondary">4️⃣ Quantum Binarization</button>
+                </div>
+
+                <div class="reconstruct-section"
+                    style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                    <h3>3. Quantum -> Classical Reconstruction</h3>
+                    <p class="subtitle" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Measure
+                        quantum state to reconstruct image</p>
+
+                    <label style="font-size: 12px; color: var(--text-secondary);">Measurement Shots:</label>
+                    <select id="qipShotSelect"
+                        style="width: 100%; padding: 6px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; margin-top: 4px; margin-bottom: 10px;">
+                        <option value="100">100 Shots</option>
+                        <option value="1024" selected>1024 Shots</option>
+                        <option value="8192">8192 Shots</option>
+                    </select>
+                    <button id="btnReconstructImage" class="btn btn-primary btn-full">⚡ Measure & Recons
+                        C-Image</button>
+                </div>
+            </aside>
+
+            <!-- Right Parallel Image Comparison Grid -->
+            <section class="qip-preview-grid">
+                <!-- Panel 1: Original Classical Image -->
+                <div class="image-card">
+                    <h4>🖼️ 1. Original Classical Image</h4>
+                    <div class="canvas-wrapper">
+                        <canvas id="canvasOriginal" width="128" height="128"></canvas>
+                    </div>
+                    <div class="card-meta" id="metaOriginal">Resolution: 4 x 4 pixels | Total: 16 Pixels</div>
+                </div>
+
+                <!-- Panel 2: Quantum FRQI State Vector -->
+                <div class="image-card">
+                    <h4>⚛️ 2. Quantum FRQI Encoded State</h4>
+                    <div class="dirac-notation" id="diracQipState"
+                        style="width: 100%; font-size: 11px; height: 160px; overflow-y: auto;">
+                        |Ψ⟩ = 1/4 Σ (cos θ_i|0⟩ + sin θ_i|1⟩) |i⟩
+                    </div>
+                    <div class="card-meta" id="metaQuantum">Total Qubits: 5 (1 Color + 4 Position) | State Space: 2^5 =
+                        32</div>
+                </div>
+
+                <!-- Panel 3: Quantum Processed Image -->
+                <div class="image-card">
+                    <h4>✨ 3. Quantum Processed Image</h4>
+                    <div class="canvas-wrapper">
+                        <canvas id="canvasQuantumProcessed" width="128" height="128"></canvas>
+                    </div>
+                    <div class="card-meta" id="metaProcessed">Algorithm: None applied</div>
+                </div>
+
+                <!-- Panel 4: Reconstructed Classical Image from Quantum Measurements -->
+                <div class="image-card">
+                    <h4>🔄 4. Reconstructed Classical Image</h4>
+                    <div class="canvas-wrapper">
+                        <canvas id="canvasReconstructed" width="128" height="128"></canvas>
+                    </div>
+                    <div class="card-meta" id="metaReconstructed">Reconstruction: 1024 Measurement Shots</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/state_inspector.js"></script>
+    <script src="js/quantum_image_studio.js"></script>
+</body>
+
+</html>

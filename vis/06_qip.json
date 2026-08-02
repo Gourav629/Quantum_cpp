@@ -1,0 +1,120 @@
+{
+  "num_qubits": 3,
+  "num_clbits": 3,
+  "operations": [
+    {
+      "type": "h",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "h",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "barrier",
+      "targets": [0, 1, 2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "x",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "x",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "ry",
+      "targets": [0],
+      "controls": [],
+      "params": [0]
+    },
+    {
+      "type": "x",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "x",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "barrier",
+      "targets": [0, 1, 2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "x",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "ry",
+      "targets": [0],
+      "controls": [],
+      "params": [1.5708]
+    },
+    {
+      "type": "x",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "barrier",
+      "targets": [0, 1, 2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "x",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "ry",
+      "targets": [0],
+      "controls": [],
+      "params": [3.14159]
+    },
+    {
+      "type": "x",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "barrier",
+      "targets": [0, 1, 2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "ry",
+      "targets": [0],
+      "controls": [],
+      "params": [1.0472]
+    },
+    {
+      "type": "barrier",
+      "targets": [0, 1, 2],
+      "controls": [],
+      "params": []
+    }
+  ]
+}

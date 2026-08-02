@@ -1,0 +1,114 @@
+{
+  "num_qubits": 3,
+  "num_clbits": 3,
+  "operations": [
+    {
+      "type": "h",
+      "targets": [0],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "x",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "y",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "z",
+      "targets": [0],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "s",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "t",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "rx",
+      "targets": [0],
+      "controls": [],
+      "params": [0.785398]
+    },
+    {
+      "type": "ry",
+      "targets": [1],
+      "controls": [],
+      "params": [1.5708]
+    },
+    {
+      "type": "rz",
+      "targets": [2],
+      "controls": [],
+      "params": [1.0472]
+    },
+    {
+      "type": "cx",
+      "targets": [1],
+      "controls": [0],
+      "params": []
+    },
+    {
+      "type": "cz",
+      "targets": [2],
+      "controls": [1],
+      "params": []
+    },
+    {
+      "type": "swap",
+      "targets": [0, 2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "ccx",
+      "targets": [2],
+      "controls": [0, 1],
+      "params": []
+    },
+    {
+      "type": "sqrtX",
+      "targets": [0],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "barrier",
+      "targets": [0, 1, 2],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "measure",
+      "targets": [0],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "measure",
+      "targets": [1],
+      "controls": [],
+      "params": []
+    },
+    {
+      "type": "measure",
+      "targets": [2],
+      "controls": [],
+      "params": []
+    }
+  ]
+}

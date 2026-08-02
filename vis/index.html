@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Studio - Circuit, State, Simulator & QIP Engine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header / Navigation Bar -->
+        <header class="app-header">
+            <div class="logo">
+                <div class="atom-icon">⚛</div>
+                <h1>QUANTUM<span>VIS</span></h1>
+                <span class="version-badge">v1.0.0</span>
+            </div>
+            <div class="preset-selector">
+                <label for="algorithmPreset">Load Preset Algorithm / QIP:</label>
+                <select id="algorithmPreset">
+                    <option value="bell">Bell State (|Φ+⟩)</option>
+                    <option value="ghz">GHZ Entanglement (3 Qubits)</option>
+                    <option value="grover">Grover's Search (|101⟩)</option>
+                    <option value="qft">Quantum Fourier Transform (3-Qubit)</option>
+                    <option value="teleport">Quantum Teleportation</option>
+                    <option value="frqi_checkerboard">🖼️ FRQI Quantum Image (2x2 Grid)</option>
+                    <option value="frqi_edge">🖼️ Quantum Image Edge Detection</option>
+                    <option value="frqi_invert">🖼️ Quantum Image Color Inversion</option>
+                </select>
+            </div>
+            <div class="header-actions">
+                <a href="imaging.html" class="btn btn-primary" style="text-decoration: none;">🖼️ Quantum Image Studio</a>
+                <button id="btnRunSimulation" class="btn btn-secondary">▶ Run Simulation</button>
+                <button id="btnExportQasm" class="btn btn-secondary">Export QASM</button>
+                <button id="btnExportJson" class="btn btn-secondary">Export JSON</button>
+                <button id="btnImport" class="btn btn-secondary">Import Code</button>
+            </div>
+        </header>
+
+        <!-- Main Studio Grid -->
+        <main class="studio-layout">
+            <!-- Left Tool Palette & Gate Box -->
+            <aside class="sidebar-palette">
+                <h3>Gate Palette</h3>
+                <p class="subtitle">Click to append gate to circuit</p>
+
+                <div class="gate-category">
+                    <h4>Single Qubit</h4>
+                    <div class="gate-buttons">
+                        <button class="gate-btn gate-h" data-gate="h">H</button>
+                        <button class="gate-btn gate-x" data-gate="x">X</button>
+                        <button class="gate-btn gate-y" data-gate="y">Y</button>
+                        <button class="gate-btn gate-z" data-gate="z">Z</button>
+                        <button class="gate-btn gate-s" data-gate="s">S</button>
+                        <button class="gate-btn gate-t" data-gate="t">T</button>
+                    </div>
+                </div>
+
+                <div class="gate-category">
+                    <h4>Rotations</h4>
+                    <div class="gate-buttons">
+                        <button class="gate-btn gate-rx" data-gate="rx">Rx</button>
+                        <button class="gate-btn gate-ry" data-gate="ry">Ry</button>
+                        <button class="gate-btn gate-rz" data-gate="rz">Rz</button>
+                    </div>
+                </div>
+
+                <div class="gate-category">
+                    <h4>Entanglement & Multi-Qubit</h4>
+                    <div class="gate-buttons">
+                        <button class="gate-btn gate-cx" data-gate="cx">CX (CNOT)</button>
+                        <button class="gate-btn gate-cz" data-gate="cz">CZ</button>
+                        <button class="gate-btn gate-swap" data-gate="swap">SWAP</button>
+                        <button class="gate-btn gate-ccx" data-gate="ccx">Toffoli (CCX)</button>
+                    </div>
+                </div>
+
+                <div class="gate-category">
+                    <h4>Measurement & Controls</h4>
+                    <div class="gate-buttons">
+                        <button class="gate-btn gate-m" data-gate="measure">Measure</button>
+                        <button class="gate-btn gate-barrier" data-gate="barrier">Barrier</button>
+                    </div>
+                </div>
+
+                <div class="qubit-controls">
+                    <label>Qubits: <span id="qubitCountVal">3</span></label>
+                    <div class="slider-row">
+                        <input type="range" id="qubitSlider" min="1" max="6" value="3">
+                    </div>
+                    <button id="btnClearCircuit" class="btn btn-danger btn-full">Clear Circuit</button>
+                </div>
+            </aside>
+
+            <!-- Center Circuit Canvas & Stepper -->
+            <section class="circuit-section">
+                <div class="section-header">
+                    <h2>Quantum Circuit Diagram</h2>
+                    <div class="step-controls">
+                        <button id="btnStepReset" class="btn-icon" title="Reset Step">⏮</button>
+                        <button id="btnStepPrev" class="btn-icon" title="Step Back">◀</button>
+                        <span id="stepIndicator">Step 0 / 0</span>
+                        <button id="btnStepNext" class="btn-icon" title="Step Forward">▶</button>
+                        <button id="btnStepEnd" class="btn-icon" title="Jump to End">⏭</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Circuit SVG Container -->
+                <div class="circuit-container" id="circuitCanvasContainer">
+                    <svg id="circuitSvg" width="100%" height="320"></svg>
+                </div>
+
+                <div class="circuit-info-bar">
+                    <div>Depth: <strong id="valDepth">0</strong></div>
+                    <div>Gate Count: <strong id="valGates">0</strong></div>
+                    <div>Qubits: <strong id="valQubits">3</strong></div>
+                    <div>State Space: <span id="valDimension">2^3 = 8</span></div>
+                </div>
+            </section>
+
+            <!-- Right Quantum State Inspector & Bloch Sphere -->
+            <aside class="state-inspector-panel">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="amplitudesTab">StateVector</button>
+                    <button class="tab-btn" data-tab="blochTab">Bloch Sphere</button>
+                    <button class="tab-btn" data-tab="qipTab">Quantum Image</button>
+                    <button class="tab-btn" data-tab="shotsTab">Shot Simulator</button>
+                    <button class="tab-btn" data-tab="qasmTab">QASM Console</button>
+                </div>
+
+                <!-- Tab 1: Statevector Amplitudes -->
+                <div class="tab-content active" id="amplitudesTab">
+                    <h3>State Vector |Ψ⟩</h3>
+                    <div class="dirac-notation" id="diracStateDisplay">|Ψ⟩ = |000⟩</div>
+
+                    <h3>Exact Probability Distribution</h3>
+                    <div class="amplitude-bars" id="amplitudeBars">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: Bloch Sphere -->
+                <div class="tab-content" id="blochTab">
+                    <h3>Qubit Subsystem Bloch Sphere</h3>
+                    <div class="bloch-select">
+                        <label for="blochQubitSelect">Select Qubit:</label>
+                        <select id="blochQubitSelect">
+                            <option value="0">Qubit q[0]</option>
+                            <option value="1">Qubit q[1]</option>
+                            <option value="2">Qubit q[2]</option>
+                        </select>
+                    </div>
+                    <div class="bloch-sphere-container">
+                        <canvas id="blochCanvas" width="320" height="320"></canvas>
+                        <div class="bloch-coords" id="blochCoords">
+                            θ = 0.00° | φ = 0.00°<br>
+                            ⟨X⟩ = 0.00 | ⟨Y⟩ = 0.00 | ⟨Z⟩ = 1.00
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Quantum Image Processing 2D Visualizer Canvas -->
+                <div class="tab-content" id="qipTab">
+                    <h3>Decoded Quantum Image (FRQI)</h3>
+                    <p class="subtitle" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                        Reconstructed 2D Pixel Grid decoded from quantum statevector probability amplitudes |Ψ⟩.
+                    </p>
+                    <div class="qip-visualizer-container">
+                        <canvas id="qipImageCanvas" width="240" height="240"></canvas>
+                        <div class="qip-pixel-matrix" id="qipPixelMatrix">
+                            <!-- Pixel matrix values rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Monte Carlo Shot Simulator & Measurement Histogram -->
+                <div class="tab-content" id="shotsTab">
+                    <h3>Monte Carlo Shot Sampler</h3>
+                    <div class="shot-controls">
+                        <label for="shotCountSelect">Number of Shots:</label>
+                        <select id="shotCountSelect">
+                            <option value="100">100 Shots</option>
+                            <option value="1024" selected>1024 Shots</option>
+                            <option value="2048">2048 Shots</option>
+                            <option value="8192">8192 Shots</option>
+                        </select>
+                        <button id="btnExecuteShots" class="btn btn-primary mt-10 btn-full">Sample Measurement Shots</button>
+                    </div>
+                    <h3 class="mt-10">Measurement Histogram</h3>
+                    <div class="shot-histogram" id="shotHistogramBars">
+                        <div class="empty-state">Click 'Sample Measurement Shots' to run simulation.</div>
+                    </div>
+                </div>
+
+                <!-- Tab 5: OpenQASM Code Editor & Execution Engine -->
+                <div class="tab-content" id="qasmTab">
+                    <h3>OpenQASM 2.0 Execution Editor</h3>
+                    <textarea id="qasmTextarea" spellcheck="false"></textarea>
+                    <button id="btnApplyQasm" class="btn btn-primary btn-full mt-10">Run OpenQASM Code</button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Quantum Circuit (JSON / QASM)</h3>
+                <button class="close-modal" id="btnCloseModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="importTextarea" placeholder="Paste OpenQASM 2.0 or JSON exported from quantum_core C++ package..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="btnExecuteImport" class="btn btn-primary">Load & Visualize</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/circuit_renderer.js"></script>
+    <script src="js/bloch_sphere.js"></script>
+    <script src="js/state_inspector.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
